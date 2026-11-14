@@ -579,6 +579,18 @@ jobs:
             Write-Host "Error: printer-adapter folder not found in repository."
           }
 
+      - name: Add Kinimod update check and automatic service defaults
+        shell: bash
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/dominikmarinho/rdgen/master/.github/patches/kinimod_updates.py -o kinimod_updates.py
+          curl -fsSL https://raw.githubusercontent.com/dominikmarinho/rdgen/master/.github/patches/kinimod_updates.dart -o kinimod_updates.dart
+          python3 kinimod_updates.py --rustdesk-root .
+          cd flutter
+          dart format lib/common/widgets/kinimod_update.dart lib/desktop/pages/desktop_setting_page.dart lib/mobile/pages/settings_page.dart
+          flutter pub get
+          flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib/common/widgets/kinimod_update.dart
+          cd ..
+
       - name: Build rustdesk
         run: |
           # Windows: build RustDesk
