@@ -39,7 +39,10 @@ def patch(root):
     pubspec = lib.parent / 'pubspec.yaml'
     original = pubspec.read_text()
     import re
-    updated, count = re.subn(r'^version:.*$', 'version: 1.5.3+1071', original, count=1, flags=re.M)
+    cargo = (root / 'Cargo.toml').read_text()
+    version = re.search(r'^version = "([^"]+)"', cargo, re.M).group(1)
+    build = 1072 if version == '1.5.4' else 1071
+    updated, count = re.subn(r'^version:.*$', f'version: {version}+{build}', original, count=1, flags=re.M)
     if count != 1:
         raise RuntimeError('Flutter version field not found')
     pubspec.write_text(updated)
